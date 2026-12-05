@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "registry-service",
+      "name": "registry-service (:8000)",
       "type": "debugpy",
       "request": "launch",
       "module": "uvicorn",
@@ -14,8 +14,80 @@
         "8000"
       ],
       "cwd": "${workspaceFolder}/services/registry-service",
+      "python": "${workspaceFolder}/services/registry-service/.venv/bin/python",
       "jinja": true,
       "justMyCode": true
+    },
+    {
+      "name": "weather-service (:8001)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8001"
+      ],
+      "cwd": "${workspaceFolder}/services/weather-service",
+      "python": "${workspaceFolder}/services/weather-service/.venv/bin/python",
+      "jinja": true,
+      "justMyCode": true
+    },
+    {
+      "name": "planner-service (:8002)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8002"
+      ],
+      "cwd": "${workspaceFolder}/services/planner-service",
+      "python": "${workspaceFolder}/services/planner-service/.venv/bin/python",
+      "jinja": true,
+      "justMyCode": true
+    },
+    {
+      "name": "agent-service (:8003)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8003"
+      ],
+      "cwd": "${workspaceFolder}/services/agent-service",
+      "python": "${workspaceFolder}/services/agent-service/.venv/bin/python",
+      "jinja": true,
+      "justMyCode": true
+    },
+    {
+      "name": "frontend (:3000)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/services/frontend"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "AgroPilot: all services",
+      "configurations": [
+        "registry-service (:8000)",
+        "weather-service (:8001)",
+        "planner-service (:8002)",
+        "agent-service (:8003)",
+        "frontend (:3000)"
+      ],
+      "stopAll": true
     }
   ]
 }
