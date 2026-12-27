@@ -10,6 +10,8 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+
+
 from db import CropRow, EmitterRow, FarmRow, PlotRow, SessionLocal, SoilRow
 from schemas import (
     CropOut,

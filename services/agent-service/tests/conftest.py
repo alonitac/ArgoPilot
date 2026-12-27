@@ -6,6 +6,8 @@ os.environ.update({
     "PLANNER_URL": "http://planner.test",
     "UPSTREAM_TIMEOUT_SECONDS": "1",
     "AWS_REGION": "us-east-1",
+    "LANGFUSE_PUBLIC_KEY": "",
+    "LANGFUSE_SECRET_KEY": "",
 })
 
 import pytest  # noqa: E402

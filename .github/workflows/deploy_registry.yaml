@@ -2,7 +2,7 @@ name: deploy-registry
 
 on:
   push:
-    branches: [main]
+    branches: [dev]
 
 jobs:
   deploy:
@@ -11,9 +11,9 @@ jobs:
       - name: Deploy registry-service
         uses: appleboy/ssh-action@v1.2.5
         with:
-          host: ${{ secrets.EC2_HOST }}
+          host: ${{ secrets.EC2_HOST_DEV }}
           username: ubuntu
-          key: ${{ secrets.EC2_SSH_KEY }}
+          key: ${{ secrets.EC2_SSH_KEY_DEV }}
           script: |
             set -e
             cd /home/ubuntu/ArgoPilot

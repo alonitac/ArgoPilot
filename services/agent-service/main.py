@@ -1,4 +1,5 @@
 import uuid
+from contextlib import asynccontextmanager
 from http import HTTPStatus
 
 from fastapi import FastAPI
@@ -12,9 +13,17 @@ from pydantic import BaseModel, Field
 
 from config import settings
 from graph import build_graph
+from tracing import flush as flush_traces, traced_turn
 from upstream import UpstreamError
 
-app = FastAPI(title="AgroPilot agent-service", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    flush_traces()
+
+
+app = FastAPI(title="AgroPilot agent-service", version="0.1.0", lifespan=lifespan)
 
 
 class ApiError(Exception):
@@ -118,16 +127,22 @@ def chat(body: ChatBody):
     thread_id = body.thread_id or str(uuid.uuid4())
     if body.thread_id and graph.get_state(_config(thread_id)).next:
         raise ApiError(409, "CONFLICT", "Answer the pending approval first")
-    result = graph.invoke(
-        {"messages": [HumanMessage(content=body.message)], "farm_id": body.farm_id},
-        _config(thread_id),
-    )
-    return _turn_out(thread_id, result)
+    with traced_turn("chat-turn", thread_id, body.farm_id, body.message) as (config, set_output):
+        result = graph.invoke(
+            {"messages": [HumanMessage(content=body.message)], "farm_id": body.farm_id},
+            config,
+        )
+        out = _turn_out(thread_id, result)
+        set_output(out.reply if out.reply is not None else out.approval.model_dump())
+    return out
 
 
 @app.post("/v1/chat/{thread_id}/approval", response_model=ChatOut)
 def approval(thread_id: str, body: ApprovalBody):
     if not graph.get_state(_config(thread_id)).next:
         raise ApiError(404, "NOT_FOUND", "No pending approval for this thread")
-    result = graph.invoke(Command(resume={"approved": body.approved}), _config(thread_id))
-    return _turn_out(thread_id, result)
+    with traced_turn("approval-turn", thread_id, None, {"approved": body.approved}) as (config, set_output):
+        result = graph.invoke(Command(resume={"approved": body.approved}), config)
+        out = _turn_out(thread_id, result)
+        set_output(out.reply if out.reply is not None else out.approval.model_dump())
+    return out

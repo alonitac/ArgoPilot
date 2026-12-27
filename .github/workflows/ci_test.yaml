@@ -6,7 +6,7 @@ on:
       - main
 
 jobs:
-  test:
+  api-test:
     runs-on: ubuntu-latest
     defaults:
       run:
