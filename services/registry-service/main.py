@@ -9,5 +9,5 @@ def health() -> dict[str, str]:
 
 
 @app.get("/health2")
-def health2() -> dict[str, str]:
+def health2() ->    dict[str, str]:
     return {"status": "ok"}
